@@ -1,0 +1,995 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Удалённая помощь Никиты Зуева | ZUEV.PW</title>
+    <meta name="description" content="Скачайте программу AnyDesk для получения удалённой технической помощи">
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🖥️</text></svg>">
+    <style>
+        :root {
+            --bg-primary: #1a1a2e;
+            --bg-secondary: #16213e;
+            --bg-tertiary: #0f3460;
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255,255,255,0.85);
+            --card-bg: #ffffff;
+            --card-text: #333333;
+            --card-text-secondary: #666666;
+        }
+
+        [data-theme="light"] {
+            --bg-primary: #667eea;
+            --bg-secondary: #764ba2;
+            --bg-tertiary: #667eea;
+            --text-primary: #ffffff;
+            --text-secondary: rgba(255,255,255,0.9);
+            --card-bg: #ffffff;
+            --card-text: #333333;
+            --card-text-secondary: #666666;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, var(--bg-secondary) 50%, var(--bg-tertiary) 100%);
+            min-height: 100vh;
+            padding: 20px;
+            transition: background 0.3s ease;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Верхняя панель */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .theme-toggle {
+            background: rgba(255,255,255,0.2);
+            border: none;
+            padding: 10px 15px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-size: 1.2rem;
+            transition: all 0.3s ease;
+            color: white;
+        }
+
+        .theme-toggle:hover {
+            background: rgba(255,255,255,0.3);
+            transform: scale(1.1);
+        }
+
+        /* Статус онлайн */
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 15px;
+            border-radius: 25px;
+            color: white;
+            font-size: 0.9rem;
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #28a745;
+            animation: pulse 2s infinite;
+        }
+
+        .status-dot.offline {
+            background: #dc3545;
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.7; transform: scale(1.2); }
+        }
+
+        .header {
+            text-align: center;
+            color: var(--text-primary);
+            margin-bottom: 30px;
+        }
+
+        .logo {
+            font-size: 1rem;
+            opacity: 0.7;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .header h1 {
+            font-size: 2.2rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+        }
+
+        .header p {
+            font-size: 1.1rem;
+            opacity: 0.85;
+        }
+
+        /* Определение ОС */
+        .os-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255,255,255,0.2);
+            padding: 8px 20px;
+            border-radius: 25px;
+            margin-top: 15px;
+            font-size: 0.95rem;
+        }
+
+        .warning-box {
+            background: linear-gradient(135deg, #fff3cd 0%, #ffe69c 100%);
+            border: 2px solid #ffc107;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 25px;
+            text-align: center;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.2);
+        }
+
+        .warning-box h3 {
+            color: #856404;
+            margin-bottom: 8px;
+            font-size: 1.2rem;
+        }
+
+        .warning-box p {
+            color: #664d03;
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        /* Кнопки связи */
+        .contact-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .contact-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 12px 25px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.2);
+        }
+
+        .contact-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(0,0,0,0.3);
+        }
+
+        .contact-btn.whatsapp {
+            background: linear-gradient(135deg, #25D366 0%, #128C7E 100%);
+            color: white;
+        }
+
+        .contact-btn.telegram {
+            background: linear-gradient(135deg, #0088cc 0%, #0066a5 100%);
+            color: white;
+        }
+
+        .contact-btn.phone {
+            background: linear-gradient(135deg, #6c757d 0%, #495057 100%);
+            color: white;
+        }
+
+        .program-card {
+            background: var(--card-bg);
+            border-radius: 25px;
+            padding: 40px 30px;
+            text-align: center;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+            margin-bottom: 25px;
+        }
+
+        .program-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 25px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3.5rem;
+            font-weight: bold;
+            border-radius: 25px;
+            background: linear-gradient(135deg, #ef4130 0%, #c41230 100%);
+            color: white;
+            box-shadow: 0 10px 30px rgba(239, 65, 48, 0.4);
+        }
+
+        .program-card h2 {
+            color: var(--card-text);
+            margin-bottom: 15px;
+            font-size: 2rem;
+        }
+
+        .program-card > p {
+            color: var(--card-text-secondary);
+            margin-bottom: 25px;
+            font-size: 1.05rem;
+            line-height: 1.6;
+        }
+
+        .buttons-container {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .download-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            padding: 18px 40px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+            border-radius: 50px;
+            transition: all 0.3s ease;
+            width: 100%;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .download-btn:hover {
+            transform: translateY(-3px) scale(1.02);
+        }
+
+        .btn-recommended {
+            background: linear-gradient(135deg, #28a745 0%, #1e7e34 100%);
+            box-shadow: 0 8px 25px rgba(40, 167, 69, 0.4);
+        }
+
+        .btn-recommended:hover {
+            box-shadow: 0 12px 35px rgba(40, 167, 69, 0.5);
+        }
+
+        .recommended-badge {
+            position: absolute;
+            top: -10px;
+            right: 20px;
+            background: #ffc107;
+            color: #333;
+            padding: 3px 12px;
+            border-radius: 20px;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+
+        .btn-official {
+            background: linear-gradient(135deg, #ef4130 0%, #c41230 100%);
+            box-shadow: 0 8px 25px rgba(239, 65, 48, 0.4);
+        }
+
+        .or-divider {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            color: #999;
+            font-size: 0.9rem;
+            width: 100%;
+            max-width: 400px;
+        }
+
+        .or-divider::before,
+        .or-divider::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: #ddd;
+        }
+
+        .button-info {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 20px;
+            padding: 20px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            text-align: left;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: #555;
+        }
+
+        .info-item .icon {
+            font-size: 1.2rem;
+            flex-shrink: 0;
+        }
+
+        .info-item strong {
+            color: #333;
+        }
+
+        .info-item.green strong { color: #28a745; }
+        .info-item.red strong { color: #c41230; }
+
+        /* Скриншоты */
+        .screenshots {
+            background: var(--card-bg);
+            border-radius: 25px;
+            padding: 35px 30px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+            margin-bottom: 25px;
+        }
+
+        .screenshots h2 {
+            color: var(--card-text);
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.6rem;
+        }
+
+        .screenshot-item {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .screenshot-item:last-child {
+            margin-bottom: 0;
+        }
+
+        .screenshot-placeholder {
+            background: linear-gradient(135deg, #e9ecef 0%, #dee2e6 100%);
+            border: 2px dashed #adb5bd;
+            border-radius: 10px;
+            padding: 40px;
+            text-align: center;
+            color: #6c757d;
+            margin-bottom: 15px;
+        }
+
+        .screenshot-placeholder .mock-window {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 300px;
+            margin: 0 auto;
+        }
+
+        .mock-header {
+            background: linear-gradient(135deg, #ef4130 0%, #c41230 100%);
+            color: white;
+            padding: 10px;
+            border-radius: 5px 5px 0 0;
+            font-weight: bold;
+            font-size: 0.9rem;
+        }
+
+        .mock-body {
+            padding: 20px;
+            text-align: center;
+        }
+
+        .mock-id {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: #333;
+            background: #e8f4fd;
+            padding: 10px 20px;
+            border-radius: 8px;
+            display: inline-block;
+            font-family: 'Courier New', monospace;
+            letter-spacing: 2px;
+        }
+
+        .mock-label {
+            font-size: 0.8rem;
+            color: #666;
+            margin-top: 8px;
+        }
+
+        .screenshot-item p {
+            color: var(--card-text-secondary);
+            text-align: center;
+            font-size: 0.95rem;
+        }
+
+        .screenshot-item p strong {
+            color: #ef4130;
+        }
+
+        .instructions {
+            background: var(--card-bg);
+            border-radius: 25px;
+            padding: 35px 30px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+            margin-bottom: 25px;
+        }
+
+        .instructions h2 {
+            color: var(--card-text);
+            text-align: center;
+            margin-bottom: 30px;
+            font-size: 1.6rem;
+        }
+
+        .steps {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .step {
+            display: flex;
+            align-items: flex-start;
+            gap: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .step:hover {
+            background: #e9ecef;
+            transform: translateX(5px);
+        }
+
+        .step-number {
+            min-width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #1a1a2e 0%, #0f3460 100%);
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+            font-weight: bold;
+            flex-shrink: 0;
+        }
+
+        .step-content h3 {
+            color: var(--card-text);
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+
+        .step-content p {
+            color: var(--card-text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.5;
+        }
+
+        .id-example {
+            background: linear-gradient(135deg, #e8f4fd 0%, #d1e8fa 100%);
+            border: 2px solid #90caf9;
+            border-radius: 20px;
+            padding: 30px;
+            margin-top: 30px;
+            text-align: center;
+        }
+
+        .id-example h3 {
+            color: #1565c0;
+            margin-bottom: 20px;
+            font-size: 1.1rem;
+        }
+
+        .id-box {
+            background: white;
+            border: 3px solid #1976d2;
+            border-radius: 15px;
+            padding: 20px 40px;
+            display: inline-block;
+            font-size: 2rem;
+            font-weight: bold;
+            color: #1565c0;
+            letter-spacing: 3px;
+            font-family: 'Courier New', monospace;
+            box-shadow: 0 5px 15px rgba(25, 118, 210, 0.2);
+        }
+
+        .id-example > p {
+            margin-top: 15px;
+            color: #1976d2;
+            font-size: 0.9rem;
+        }
+
+        /* FAQ */
+        .faq {
+            background: var(--card-bg);
+            border-radius: 25px;
+            padding: 35px 30px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+            margin-bottom: 25px;
+        }
+
+        .faq h2 {
+            color: var(--card-text);
+            text-align: center;
+            margin-bottom: 25px;
+            font-size: 1.6rem;
+        }
+
+        .faq-item {
+            border-bottom: 1px solid #e9ecef;
+            padding: 15px 0;
+        }
+
+        .faq-item:last-child {
+            border-bottom: none;
+        }
+
+        .faq-question {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            font-weight: 600;
+            color: var(--card-text);
+            font-size: 1rem;
+            padding: 10px 0;
+            transition: color 0.3s ease;
+        }
+
+        .faq-question:hover {
+            color: #667eea;
+        }
+
+        .faq-question::after {
+            content: '+';
+            font-size: 1.5rem;
+            font-weight: 300;
+            transition: transform 0.3s ease;
+        }
+
+        .faq-item.active .faq-question::after {
+            transform: rotate(45deg);
+        }
+
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease;
+            color: var(--card-text-secondary);
+            font-size: 0.95rem;
+            line-height: 1.6;
+        }
+
+        .faq-item.active .faq-answer {
+            max-height: 200px;
+            padding-top: 10px;
+        }
+
+        /* QR Code */
+        .qr-section {
+            background: var(--card-bg);
+            border-radius: 25px;
+            padding: 30px;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.3);
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .qr-section h3 {
+            color: var(--card-text);
+            margin-bottom: 15px;
+            font-size: 1.2rem;
+        }
+
+        .qr-code {
+            background: white;
+            padding: 15px;
+            border-radius: 15px;
+            display: inline-block;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .qr-code img {
+            display: block;
+            width: 150px;
+            height: 150px;
+        }
+
+        .qr-section p {
+            color: var(--card-text-secondary);
+            margin-top: 15px;
+            font-size: 0.9rem;
+        }
+
+        .footer {
+            text-align: center;
+            color: var(--text-primary);
+            padding: 20px;
+        }
+
+        .footer p {
+            opacity: 0.7;
+            font-size: 0.9rem;
+            margin-bottom: 15px;
+        }
+
+        .footer a {
+            color: #90caf9;
+            text-decoration: none;
+        }
+
+        .footer a:hover {
+            text-decoration: underline;
+        }
+
+        /* Анимации */
+        .program-card, .instructions, .warning-box, .faq, .screenshots, .qr-section {
+            animation: fadeInUp 0.6s ease-out both;
+        }
+
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .instructions { animation-delay: 0.1s; }
+        .screenshots { animation-delay: 0.2s; }
+        .faq { animation-delay: 0.3s; }
+        .qr-section { animation-delay: 0.4s; }
+
+        /* Мобильная версия */
+        @media (max-width: 600px) {
+            .header h1 {
+                font-size: 1.6rem;
+            }
+
+            .top-bar {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .contact-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+
+            .contact-btn {
+                width: 100%;
+                max-width: 280px;
+                justify-content: center;
+            }
+
+            .program-card, .instructions, .faq, .screenshots {
+                padding: 25px 20px;
+            }
+
+            .program-icon {
+                width: 80px;
+                height: 80px;
+                font-size: 2.5rem;
+            }
+
+            .download-btn {
+                padding: 15px 25px;
+                font-size: 1rem;
+            }
+
+            .id-box {
+                font-size: 1.5rem;
+                padding: 15px 25px;
+            }
+
+            .step {
+                flex-direction: column;
+                align-items: center;
+                text-align: center;
+            }
+
+            .mock-id {
+                font-size: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Верхняя панель -->
+        <div class="top-bar">
+            <div class="status-badge">
+                <span class="status-dot"></span>
+                <!-- Поменяйте на class="status-dot offline" когда недоступны -->
+                <span>Сейчас на связи</span>
+            </div>
+            <button class="theme-toggle" onclick="toggleTheme()" title="Сменить тему">
+                🌙
+            </button>
+        </div>
+
+        <div class="header">
+            <div class="logo">ZUEV.PW</div>
+            <h1>🖥️ Удалённая помощь</h1>
+            <p>Скачайте программу для подключения специалиста</p>
+            <div class="os-badge" id="os-badge">
+                <span id="os-icon">💻</span>
+                <span id="os-name">Определяем вашу систему...</span>
+            </div>
+        </div>
+
+        <div class="warning-box">
+            <h3>⚠️ Внимание!</h3>
+            <p>Передавайте свой ID только мне или знакомому специалисту.<br>
+            Никогда не сообщайте эти данные незнакомым людям!</p>
+        </div>
+
+        <!-- Кнопки связи -->
+        <div class="contact-buttons">
+            <!-- Замените ссылки на свои -->
+            <a href="https://t.me/zuevpw" target="_blank" class="contact-btn telegram">
+                <span>✈️</span> Telegram
+            </a>
+        </div>
+
+        <div class="program-card">
+            <div class="program-icon">A</div>
+            <h2>AnyDesk</h2>
+            <p>Быстрая и простая программа для удалённого доступа.<br>Маленький размер, работает без установки.</p>
+            
+            <div class="buttons-container">
+                <a href="https://help.zuev.pw/distr/anydesk-6-0-5.exe" class="download-btn btn-recommended" download id="download-main">
+                    <span class="recommended-badge">⭐ РЕКОМЕНДУЮ</span>
+                    📥 Скачать (без лицензии)
+                </a>
+
+                <div class="or-divider">или</div>
+
+                <a href="https://anydesk.com/ru/downloads/windows" target="_blank" class="download-btn btn-official" id="download-official">
+                    🌐 Официальный сайт
+                </a>
+            </div>
+
+            <div class="button-info">
+                <div class="info-item green">
+                    <span class="icon">✅</span>
+                    <span><strong>Рекомендованная версия</strong> — не требует лицензии и работает без ограничений. Подходит для разовой помощи.</span>
+                </div>
+                <div class="info-item red">
+                    <span class="icon">🌐</span>
+                    <span><strong>Официальный сайт</strong> — последняя версия с сайта разработчика. Может запрашивать лицензию.</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Скриншот с пояснением -->
+        <div class="screenshots">
+            <h2>📸 Как это выглядит</h2>
+            <div class="screenshot-item">
+                <div class="screenshot-placeholder">
+                    <div class="mock-window">
+                        <div class="mock-header">AnyDesk</div>
+                        <div class="mock-body">
+                            <div class="mock-label">Это рабочее место</div>
+                            <div class="mock-id">123 456 789</div>
+                            <div class="mock-label">↑ Ваш ID здесь</div>
+                        </div>
+                    </div>
+                </div>
+                <p>После запуска программы вы увидите окно с <strong>вашим ID-номером</strong>.<br>Продиктуйте этот номер мне по телефону.</p>
+            </div>
+        </div>
+
+        <div class="instructions">
+            <h2>📋 Что нужно сделать?</h2>
+            <div class="steps">
+                <div class="step">
+                    <div class="step-number">1</div>
+                    <div class="step-content">
+                        <h3>Скачайте программу</h3>
+                        <p>Нажмите зелёную кнопку «Скачать» — это самый простой вариант</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">2</div>
+                    <div class="step-content">
+                        <h3>Запустите файл</h3>
+                        <p>Найдите скачанный файл (обычно в папке «Загрузки») и откройте его двойным щелчком</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">3</div>
+                    <div class="step-content">
+                        <h3>Сообщите ваш ID</h3>
+                        <p>В открывшемся окне вы увидите 9-значный номер — продиктуйте его мне</p>
+                    </div>
+                </div>
+                <div class="step">
+                    <div class="step-number">4</div>
+                    <div class="step-content">
+                        <h3>Разрешите подключение</h3>
+                        <p>Когда появится запрос — нажмите зелёную кнопку «Принять»</p>
+                    </div>
+                </div>
+            </div>
+
+            <div class="id-example">
+                <h3>🔢 Ваш ID будет выглядеть примерно так:</h3>
+                <div class="id-box">123 456 789</div>
+                <p>Это уникальный номер вашего компьютера. Сообщите его мне.</p>
+            </div>
+        </div>
+
+        <!-- FAQ -->
+        <div class="faq">
+            <h2>❓ Частые вопросы</h2>
+            
+            <div class="faq-item">
+                <div class="faq-question">Это безопасно?</div>
+                <div class="faq-answer">
+                    Да, программа безопасна. Вы сами решаете, кого пустить к себе на компьютер. Без вашего разрешения никто не сможет подключиться. После завершения работы просто закройте программу.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">Антивирус ругается на файл, что делать?</div>
+                <div class="faq-answer">
+                    Некоторые антивирусы могут ошибочно блокировать файл. Это ложное срабатывание. Временно отключите антивирус или добавьте файл в исключения.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">Программа не запускается</div>
+                <div class="faq-answer">
+                    Попробуйте кликнуть правой кнопкой мыши на файл и выбрать «Запуск от имени администратора». Если не помогло — скачайте версию с официального сайта.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">Нужно ли устанавливать программу?</div>
+                <div class="faq-answer">
+                    Нет, устанавливать не нужно. Просто запустите скачанный файл — программа сразу готова к работе. После завершения можете удалить файл.
+                </div>
+            </div>
+
+            <div class="faq-item">
+                <div class="faq-question">Я на телефоне, как быть?</div>
+                <div class="faq-answer">
+                    Откройте эту страницу на компьютере, с которого нужна помощь. Для телефонов есть приложение AnyDesk в App Store и Google Play, но обычно помощь нужна именно с компьютером.
+                </div>
+            </div>
+        </div>
+
+        <!-- QR-код -->
+        <div class="qr-section">
+            <h3>📱 Открыть на другом устройстве</h3>
+            <div class="qr-code">
+                <!-- Замените на реальный QR-код или используйте сервис генерации -->
+                <img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=https://help.zuev.pw" alt="QR-код">
+            </div>
+            <p>Отсканируйте камерой телефона, чтобы открыть эту страницу</p>
+        </div>
+
+        <div class="footer">
+            <p>После завершения работы просто закройте программу ✕</p>
+            <a href="https://zuev.pw">← Вернуться на zuev.pw</a>
+        </div>
+    </div>
+
+    <script>
+        // Определение ОС
+        function detectOS() {
+            const userAgent = navigator.userAgent;
+            const badge = document.getElementById('os-badge');
+            const icon = document.getElementById('os-icon');
+            const name = document.getElementById('os-name');
+            const mainBtn = document.getElementById('download-main');
+            const officialBtn = document.getElementById('download-official');
+
+            if (userAgent.indexOf('Win') !== -1) {
+                icon.textContent = '🪟';
+                name.textContent = 'Windows — всё готово!';
+                badge.style.background = 'rgba(40, 167, 69, 0.3)';
+            } else if (userAgent.indexOf('Mac') !== -1) {
+                icon.textContent = '🍎';
+                name.textContent = 'MacOS — нажмите "Официальный сайт"';
+                badge.style.background = 'rgba(239, 65, 48, 0.3)';
+                officialBtn.href = 'https://anydesk.com/ru/downloads/mac-os';
+                // Скрываем рекомендованную кнопку для Mac
+                mainBtn.style.display = 'none';
+                document.querySelector('.or-divider').style.display = 'none';
+            } else if (userAgent.indexOf('Linux') !== -1) {
+                icon.textContent = '🐧';
+                name.textContent = 'Linux — нажмите "Официальный сайт"';
+                badge.style.background = 'rgba(239, 65, 48, 0.3)';
+                officialBtn.href = 'https://anydesk.com/ru/downloads/linux';
+                mainBtn.style.display = 'none';
+                document.querySelector('.or-divider').style.display = 'none';
+            } else if (/Android|iPhone|iPad|iPod/i.test(userAgent)) {
+                icon.textContent = '📱';
+                name.textContent = 'Откройте эту страницу на компьютере';
+                badge.style.background = 'rgba(255, 193, 7, 0.3)';
+            } else {
+                icon.textContent = '💻';
+                name.textContent = 'Ваша система определена';
+            }
+        }
+
+        // Переключение темы
+        function toggleTheme() {
+            const body = document.body;
+            const btn = document.querySelector('.theme-toggle');
+            
+            if (body.getAttribute('data-theme') === 'light') {
+                body.removeAttribute('data-theme');
+                btn.textContent = '🌙';
+                localStorage.setItem('theme', 'dark');
+            } else {
+                body.setAttribute('data-theme', 'light');
+                btn.textContent = '☀️';
+                localStorage.setItem('theme', 'light');
+            }
+        }
+
+        // Загрузка сохранённой темы
+        function loadTheme() {
+            const saved = localStorage.getItem('theme');
+            if (saved === 'light') {
+                document.body.setAttribute('data-theme', 'light');
+                document.querySelector('.theme-toggle').textContent = '☀️';
+            }
+        }
+
+        // FAQ аккордеон
+        document.querySelectorAll('.faq-question').forEach(question => {
+            question.addEventListener('click', () => {
+                const item = question.parentElement;
+                const isActive = item.classList.contains('active');
+                
+                // Закрываем все
+                document.querySelectorAll('.faq-item').forEach(i => i.classList.remove('active'));
+                
+                // Открываем текущий (если не был открыт)
+                if (!isActive) {
+                    item.classList.add('active');
+                }
+            });
+        });
+
+        // Запуск при загрузке
+        detectOS();
+        loadTheme();
+    </script>
+</body>
+</html>
